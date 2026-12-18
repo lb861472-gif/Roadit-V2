@@ -18,27 +18,27 @@ targets:
     platform: iOS
 
     sources:
-  - path: .
-    excludes:
-      - Config
-      - .github
-      - build
+      - path: .
+        excludes:
+          - Config
+          - .github
+          - build
+          - project.yml
+          - "*.yml"
 
     info:
       path: Config/Info.plist
       properties:
         CFBundleDisplayName: Roadit
         UILaunchScreen: {}
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
+        NSLocationWhenInUseUsageDescription: Roadit uses your location to record drives.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Roadit records drives in the background.
+        NSMotionUsageDescription: Roadit uses motion data to detect driving activity.
+        NSMicrophoneUsageDescription: Roadit uses your microphone for voice assistant interactions.
+        NSSpeechRecognitionUsageDescription: Roadit uses speech recognition to understand voice commands.
         UIBackgroundModes:
           - location
           - audio
-        NSLocationWhenInUseUsageDescription: Roadit shows your position and records your drives.
-        NSLocationAlwaysAndWhenInUseUsageDescription: Roadit tracks drives in the background so your trips are saved automatically.
-        NSMotionUsageDescription: Roadit uses motion data to detect driving activity.
 
     settings:
       base:
