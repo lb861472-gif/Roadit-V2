@@ -1,36 +1,45 @@
 
-name: Build unsigned iOS app
+name: Build Roadit v1 unsigned IPA
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
       - master
+  workflow_dispatch:
 
 jobs:
   build:
-    name: Build Roadit IPA
+    name: Build unsigned iOS app
     runs-on: macos-15
 
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Select Xcode
+      - name: Locate Roadit v1 project
+        shell: bash
         run: |
-          sudo xcode-select -s /Applications/Xcode.app
-          xcodebuild -version
+          if [[ -f "$GITHUB_WORKSPACE/project.yml" ]]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE"
+          elif [[ -f "$GITHUB_WORKSPACE/Roadit/project.yml" ]]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE/Roadit"
+          else
+            echo "Could not find project.yml"
+            find "$GITHUB_WORKSPACE" -maxdepth 3 -type f
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Set up XcodeGen
-        run: |
-          brew install xcodegen
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: |
-          xcodegen generate
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: xcodegen generate
 
       - name: Build unsigned iOS app
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           xcodebuild \
             -project Roadit.xcodeproj \
@@ -43,16 +52,21 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package IPA
+      - name: Package unsigned IPA
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Roadit.app Payload/
-          zip -r Roadit.ipa Payload
+          APP_PATH="build/Build/Products/Release-iphoneos/Roadit.app"
+          test -d "$APP_PATH"
+          rm -rf "$GITHUB_WORKSPACE/ipa-package"
+          mkdir -p "$GITHUB_WORKSPACE/ipa-package/Payload"
+          cp -R "$APP_PATH" "$GITHUB_WORKSPACE/ipa-package/Payload/"
+          cd "$GITHUB_WORKSPACE/ipa-package"
+          zip -qr "$GITHUB_WORKSPACE/Roadit-unsigned.ipa" Payload
 
-      - name: Upload IPA
+      - name: Upload unsigned IPA
         uses: actions/upload-artifact@v6
         with:
-          name: Roadit-unsigned-IPA
-          path: Roadit.ipa
+          name: Roadit-v1-unsigned-IPA
+          path: Roadit-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
