@@ -18,7 +18,11 @@ targets:
     platform: iOS
 
     sources:
-      - Roadit
+  - path: .
+    excludes:
+      - Config
+      - .github
+      - build
 
     info:
       path: Config/Info.plist
